@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>CORE OVERLOAD</title>
+<style>
+body{
+  margin:0;
+  background:#000;
+  color:#ff2b2b;
+  font-family:monospace;
+}
+.wrap{
+  max-width:760px;
+  margin:20px auto;
+  padding:20px;
+  border:2px solid #ff2b2b;
+  box-shadow:0 0 30px #ff2b2b66;
+}
+h1{margin:0}
+.small{color:#aaa;font-size:.85rem}
+.timer{
+  font-size:2.2rem;
+  letter-spacing:2px;
+  margin:10px 0;
+}
+.panel{
+  border-top:1px solid #ff2b2b55;
+  margin-top:15px;
+  padding-top:15px;
+}
+button{
+  background:#ff2b2b;
+  color:#000;
+  border:none;
+  padding:10px 18px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:6px 0;
+}
+button:disabled{opacity:.4}
+input{
+  background:#000;
+  color:#ff2b2b;
+  border:1px solid #ff2b2b;
+  padding:6px;
+  font-family:monospace;
+}
+.ok{color:#2dff2d}
+.warn{color:#ff9b1e}
+.hidden{display:none}
+.log{
+  background:#060606;
+  border:1px solid #ff2b2b44;
+  padding:10px;
+  font-size:.85rem;
+  max-height:120px;
+  overflow:auto;
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>⚠ SYSTEM CORE OVERLOAD</h1>
+  <div class="small">Poziom zagrożenia: WYSOKI</div>
+
+  <div class="timer">AUTO-RESET ZA: <span id="time">01:30</span></div>
+
+  <div class="warn">
+    Wykryto niestabilne procesy sieciowe<br>
+    Adres źródłowy: <b id="ip"></b><br>
+    Data: <b id="date"></b>
+  </div>
+
+  <div class="panel">
+    <h3>Dziennik systemu</h3>
+    <div class="log" id="log"></div>
+  </div>
+
+  <!-- ZADANIE 1 -->
+  <div class="panel" id="t1">
+    <h3>Procedura 1: Weryfikacja użytkownika</h3>
+    <p>Podaj wynik: <b>8 × 6</b></p>
+    <input id="a1">
+    <button onclick="check1()">POTWIERDŹ</button>
+    <div id="r1"></div>
+  </div>
+
+  <!-- ZADANIE 2 -->
+  <div class="panel hidden" id="t2">
+    <h3>Procedura 2: Analiza połączeń</h3>
+    <p>Wskaż bezpieczne połączenie:</p>
+    <button onclick="check2(false)">login-bonus-secure.ru</button><br>
+    <button onclick="check2(true)">example.com</button><br>
+    <button onclick="check2(false)">verify-account-now.xyz</button>
+    <div id="r2"></div>
+  </div>
+
+  <!-- ZADANIE 3 -->
+  <div class="panel hidden" id="t3">
+    <h3>Procedura 3: Kod stabilizacji</h3>
+    <p>Wpisz dokładnie: <b>R9X-42</b></p>
+    <input id="a3">
+    <button onclick="check3()">ZATWIERDŹ</button>
+    <div id="r3"></div>
+  </div>
+
+  <!-- KONIEC -->
+  <div class="panel hidden" id="end">
+    <h2 class="ok">SYSTEM USTABILIZOWANY</h2>
+    <p class="ok">Procesy zakończone • Dostęp przywrócony</p>
+  </div>
+</div>
+
+<!-- DŹWIĘK ALARMU -->
+<audio id="alarm" loop>
+  <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=">
+</audio>
+
+<script>
+/* LOSOWE IP */
+function genIP(){
+  return Array.from({length:4},()=>Math.floor(Math.random()*256)).join('.');
+}
+document.getElementById("ip").textContent = genIP();
+
+/* DATA */
+document.getElementById("date").textContent =
+  new Date().toLocaleString();
+
+/* LOG */
+const log = document.getElementById("log");
+function addLog(t){
+  log.innerHTML += `[${new Date().toLocaleTimeString()}] ${t}<br>`;
+  log.scrollTop = log.scrollHeight;
+}
+addLog("Inicjalizacja modułów");
+addLog("Monitor sieci aktywny");
+addLog("Oczekiwanie na stabilizację");
+
+/* TIMER */
+let seconds = 90;
+const timeEl = document.getElementById("time");
+const alarm = document.getElementById("alarm");
+alarm.play().catch(()=>{});
+
+const timer = setInterval(()=>{
+  seconds--;
+  const m = String(Math.floor(seconds/60)).padStart(2,'0');
+  const s = String(seconds%60).padStart(2,'0');
+  timeEl.textContent = `${m}:${s}`;
+  if(seconds<=0){
+    clearInterval(timer);
+    addLog("RESET WYMUSZONY");
+    alarm.pause();
+  }
+},1000);
+
+/* ZADANIA */
+function check1(){
+  if(a1.value==="48"){
+    r1.innerHTML="<span class='ok'>ZALICZONE</span>";
+    addLog("Procedura 1 zakończona");
+    t2.classList.remove("hidden");
+  } else r1.textContent="BŁĄD";
+}
+function check2(ok){
+  if(ok){
+    r2.innerHTML="<span class='ok'>POŁĄCZENIE ZAUFANE</span>";
+    addLog("Procedura 2 zakończona");
+    t3.classList.remove("hidden");
+  } else r2.textContent="ODRZUCONO";
+}
+function check3(){
+  if(a3.value==="R9X-42"){
+    r3.innerHTML="<span class='ok'>KOD PRZYJĘTY</span>";
+    addLog("Stabilizacja zakończona");
+    end.classList.remove("hidden");
+    alarm.pause();
+  } else r3.textContent="NIEPRAWIDŁOWY KOD";
+}
+</script>
+</body>
+</html>
